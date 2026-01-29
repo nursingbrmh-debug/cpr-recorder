@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>심폐소생술 시뮬레이션 기록</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '●';
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .btn:hover {
+            background: #f0f0ff;
+        }
+
+        .btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+            border: none;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .time-log {
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            background: white;
+        }
+
+        .time-log-item {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .time-log-item:last-child {
+            border-bottom: none;
+        }
+
+        .time-log-item:hover {
+            background: #f9f9f9;
+        }
+
+        .time-log-time {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 90px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        .time-log-content {
+            flex: 1;
+            margin: 0 15px;
+        }
+
+        .time-log-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: bold;
+            text-align: center;
+            color: #667eea;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .report {
+            display: none;
+            padding: 30px;
+            background: white;
+        }
+
+        .report-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .report-header h2 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .report-section {
+            margin-bottom: 25px;
+        }
+
+        .report-section h3 {
+            font-size: 18px;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .report-item {
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }
+
+        .report-item strong {
+            display: block;
+            color: #555;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .report-item span {
+            color: #333;
+            font-size: 15px;
+        }
+
+        .report-timeline {
+            margin-top: 15px;
+        }
+
+        .report-timeline-item {
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .report-timeline-time {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 90px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .action-buttons {
+                display: none;
+            }
+            .header {
+                background: #667eea;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        .quick-action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quick-btn {
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .quick-btn:active {
+            transform: translateY(0);
+        }
+
+        .quick-btn.clicked {
+            background: linear-gradient(135deg, #7CB342 0%, #558B2F 100%);
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-ready {
+            background: #28a745;
+        }
+
+        .status-running {
+            background: #ffc107;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-stopped {
+            background: #dc3545;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>심폐소생술 모의훈련 기록</h1>
+            <p>서울특별시보라매병원 교육수련팀</p>
+        </div>
+
+        <div class="content" id="recordingForm">
+            <!-- 환자 정보 -->
+            <div class="section">
+                <div class="section-title">환자 정보</div>
+                <div class="form-group">
+                    <label>성별</label>
+                    <div class="btn-group">
+                        <button class="btn" onclick="selectOption('gender', '남성', this)">남성</button>
+                        <button class="btn" onclick="selectOption('gender', '여성', this)">여성</button>
+                    </div>
+                    <input type="hidden" id="gender">
+                </div>
+                <div class="form-group">
+                    <label>자유 기입란</label>
+                    <textarea id="patientInfo" placeholder="환자 정보, 시나리오 내용 등을 자유롭게 기록하세요"></textarea>
+                </div>
+            </div>
+
+            <!-- 기록 -->
+            <div class="section">
+                <div class="section-title">기록</div>
+                <div class="quick-action-grid">
+                    <button class="quick-btn" onclick="addQuickLogWithHighlight(this, '심폐정지상황 확인함')">심폐정지상황 확인함</button>
+                    <button class="quick-btn" onclick="addQuickLogWithHighlight(this, 'CPR 방송냄')">CPR 방송냄</button>
+                    <button class="quick-btn" onclick="addQuickLogWithHighlight(this, '흉부압박 시작함')">흉부압박 시작함</button>
+                    <button class="quick-btn" onclick="addQuickLogWithHighlight(this, 'CPR 팀 도착함')">CPR 팀 도착함</button>
+                    <button class="quick-btn" onclick="addQuickLogWithHighlight(this, 'EKG Monitor 시작함')">EKG Monitor 시작함</button>
+                </div>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>EKG rhythm 확인함</label>
+                    <div class="btn-group">
+                        <button class="btn" onclick="addQuickLog('EKG rhythm 확인함 - VF')">VF</button>
+                        <button class="btn" onclick="addQuickLog('EKG rhythm 확인함 - Pulseless VT')">Pulseless VT</button>
+                        <button class="btn" onclick="addQuickLog('EKG rhythm 확인함 - Asystole')">Asystole</button>
+                        <button class="btn" onclick="addQuickLog('EKG rhythm 확인함 - PEA')">PEA</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 타이머 및 교육일자 -->
+            <div class="section">
+                <div class="form-group">
+                    <label>교육 일자</label>
+                    <input type="date" id="eduDate" required>
+                </div>
+                <div class="timer-display" id="timerDisplay">00:00</div>
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="startTimer()">
+                        <span class="status-indicator status-ready"></span>타이머 시작
+                    </button>
+                    <button class="btn btn-danger" onclick="stopTimer()">
+                        <span class="status-indicator status-stopped"></span>타이머 정지
+                    </button>
+                    <button class="btn" onclick="resetTimer()">초기화</button>
+                </div>
+            </div>
+
+            <!-- 상세 기록 입력 -->
+            <div class="section">
+                <div class="section-title">상세 기록 입력</div>
+                <div class="form-group">
+                    <label>처치/약물</label>
+                    <div class="btn-group">
+                        <button class="btn" onclick="setDetailType('제세동')">제세동</button>
+                        <button class="btn" onclick="setDetailType('IV 확보')">IV 확보</button>
+                        <button class="btn" onclick="setDetailType('에피네프린')">에피네프린</button>
+                        <button class="btn" onclick="setDetailType('아미오다론')">아미오다론</button>
+                        <button class="btn" onclick="setDetailType('기도삽관')">기도삽관</button>
+                        <button class="btn" onclick="setDetailType('기타')">기타</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>상세 내용</label>
+                    <input type="text" id="detailContent" placeholder="예: 200J, 1mg, 기타 특이사항">
+                </div>
+                <button class="btn btn-primary" onclick="addDetailLog()">상세 기록 추가</button>
+            </div>
+
+            <!-- 심폐소생술 종료 -->
+            <div class="section">
+                <div class="section-title">심폐소생술 종료</div>
+                <div class="quick-action-grid">
+                    <button class="quick-btn" onclick="addQuickLogWithHighlight(this, 'ROSC/심폐소생술 종료')">ROSC/심폐소생술 종료</button>
+                    <button class="quick-btn" onclick="addQuickLogWithHighlight(this, 'V/S(SpO2 포함) 확인')">V/S(SpO2 포함) 확인</button>
+                    <button class="quick-btn" onclick="addQuickLogWithHighlight(this, '의식수준 확인')">의식수준 확인</button>
+                    <button class="quick-btn" onclick="addQuickLogWithHighlight(this, '12 Leads EKG 확인')">12 Leads EKG 확인</button>
+                </div>
+            </div>
+
+            <!-- 기록 목록 -->
+            <div class="section">
+                <div class="section-title">기록된 타임라인</div>
+                <div class="time-log" id="timeLog">
+                    <div style="padding: 30px; text-align: center; color: #999;">
+                        아직 기록이 없습니다
+                    </div>
+                </div>
+            </div>
+
+            <!-- 평가 및 특이사항 -->
+            <div class="section">
+                <div class="section-title">평가 및 특이사항</div>
+                <div class="form-group">
+                    <label>팀 협력 평가</label>
+                    <div class="btn-group">
+                        <button class="btn" onclick="selectOption('teamwork', '우수', this)">우수</button>
+                        <button class="btn" onclick="selectOption('teamwork', '양호', this)">양호</button>
+                        <button class="btn" onclick="selectOption('teamwork', '보통', this)">보통</button>
+                        <button class="btn" onclick="selectOption('teamwork', '미흡', this)">미흡</button>
+                    </div>
+                    <input type="hidden" id="teamwork">
+                </div>
+                <div class="form-group">
+                    <label>CPR 질 평가</label>
+                    <div class="btn-group">
+                        <button class="btn" onclick="selectOption('cprQuality', '우수', this)">우수</button>
+                        <button class="btn" onclick="selectOption('cprQuality', '양호', this)">양호</button>
+                        <button class="btn" onclick="selectOption('cprQuality', '보통', this)">보통</button>
+                        <button class="btn" onclick="selectOption('cprQuality', '미흡', this)">미흡</button>
+                    </div>
+                    <input type="hidden" id="cprQuality">
+                </div>
+                <div class="form-group">
+                    <label>특이사항 및 피드백</label>
+                    <textarea id="notes" placeholder="교육 중 특이사항, 개선점, 우수사례 등을 기록해주세요"></textarea>
+                </div>
+            </div>
+
+            <!-- 액션 버튼 -->
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="generateReport()">보고서 생성</button>
+                <button class="btn" onclick="resetForm()">전체 초기화</button>
+            </div>
+        </div>
+
+        <!-- 보고서 화면 -->
+        <div class="report" id="reportView">
+            <div class="report-header">
+                <h2>심폐소생술 모의훈련 기록</h2>
+                <p>서울특별시보라매병원 교육수련팀</p>
+                <p id="reportDate"></p>
+            </div>
+
+            <div class="report-section">
+                <h3>1. 교육 일자</h3>
+                <div class="report-item">
+                    <strong>교육 일자</strong>
+                    <span id="report_eduDate"></span>
+                </div>
+            </div>
+
+            <div class="report-section">
+                <h3>2. 환자 정보</h3>
+                <div class="report-grid">
+                    <div class="report-item">
+                        <strong>성별</strong>
+                        <span id="report_gender"></span>
+                    </div>
+                </div>
+                <div class="report-item" style="margin-top: 15px;">
+                    <strong>자유 기입란</strong>
+                    <p id="report_patientInfo" style="margin-top: 10px; line-height: 1.8;"></p>
+                </div>
+            </div>
+
+            <div class="report-section">
+                <h3>3. 소생술 경과</h3>
+                <div class="report-grid">
+                    <div class="report-item">
+                        <strong>총 소요 시간</strong>
+                        <span id="report_totalTime"></span>
+                    </div>
+                    <div class="report-item">
+                        <strong>총 기록 수</strong>
+                        <span id="report_logCount"></span>
+                    </div>
+                </div>
+                <div class="report-timeline" id="report_timeline"></div>
+            </div>
+
+            <div class="report-section">
+                <h3>4. 평가</h3>
+                <div class="report-grid">
+                    <div class="report-item">
+                        <strong>팀 협력 평가</strong>
+                        <span id="report_teamwork"></span>
+                    </div>
+                    <div class="report-item">
+                        <strong>CPR 질 평가</strong>
+                        <span id="report_cprQuality"></span>
+                    </div>
+                </div>
+                <div class="report-item" style="margin-top: 15px;">
+                    <strong>특이사항 및 피드백</strong>
+                    <p id="report_notes" style="margin-top: 10px; line-height: 1.8;"></p>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="printReport()">인쇄</button>
+                <button class="btn btn-success" onclick="downloadReport()">PDF 다운로드</button>
+                <button class="btn" onclick="backToForm()">기록 화면으로</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval = null;
+        let startTime = null;
+        let elapsedTime = 0;
+        let logs = [];
+
+        // 페이지 로드 시 오늘 날짜 자동 입력
+        window.onload = function() {
+            document.getElementById('eduDate').valueAsDate = new Date();
+        };
+
+        // 타이머 시작
+        function startTimer() {
+            if (timerInterval === null) {
+                startTime = Date.now() - elapsedTime;
+                timerInterval = setInterval(updateTimer, 1000);
+                updateTimerButton(true);
+            }
+        }
+
+        // 타이머 정지
+        function stopTimer() {
+            if (timerInterval !== null) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                updateTimerButton(false);
+            }
+        }
+
+        // 타이머 초기화
+        function resetTimer() {
+            stopTimer();
+            elapsedTime = 0;
+            updateTimerDisplay(0);
+        }
+
+        // 타이머 업데이트
+        function updateTimer() {
+            elapsedTime = Date.now() - startTime;
+            updateTimerDisplay(elapsedTime);
+        }
+
+        // 타이머 표시 업데이트
+        function updateTimerDisplay(time) {
+            const minutes = Math.floor(time / 60000);
+            const seconds = Math.floor((time % 60000) / 1000);
+            document.getElementById('timerDisplay').textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        // 타이머 버튼 상태 업데이트
+        function updateTimerButton(isRunning) {
+            const indicator = document.querySelector('.btn-success .status-indicator');
+            if (indicator) {
+                indicator.className = isRunning ? 'status-indicator status-running' : 'status-indicator status-ready';
+            }
+        }
+
+        // 현재 시간 가져오기 (서울 기준 실제 시계 시간 - 시:분:초)
+        function getCurrentTime() {
+            const now = new Date();
+            // 서울 시간대(Asia/Seoul)로 변환
+            const seoulTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+            
+            const hours = String(seoulTime.getHours()).padStart(2, '0');
+            const minutes = String(seoulTime.getMinutes()).padStart(2, '0');
+            const seconds = String(seoulTime.getSeconds()).padStart(2, '0');
+            
+            return `${hours}:${minutes}:${seconds}`;
+        }
+
+        // 옵션 선택 (라디오 버튼 대체)
+        function selectOption(fieldId, value, button) {
+            // 같은 그룹의 모든 버튼 비활성화
+            const buttons = button.parentElement.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // 선택된 버튼 활성화
+            button.classList.add('active');
+            
+            // hidden input에 값 저장
+            document.getElementById(fieldId).value = value;
+        }
+
+        // 상세 기록 타입 설정
+        function setDetailType(type) {
+            document.getElementById('detailContent').placeholder = `${type} 상세 정보를 입력하세요`;
+            document.getElementById('detailContent').dataset.type = type;
+        }
+
+        // 신속 기록 추가
+        function addQuickLog(action) {
+            const time = getCurrentTime();
+            const log = {
+                time: time,
+                content: action,
+                timestamp: Date.now()
+            };
+            logs.push(log);
+            renderLogs();
+        }
+
+        // 신속 기록 추가 + 버튼 하이라이트
+        function addQuickLogWithHighlight(button, action) {
+            // 버튼 색상 변경
+            button.classList.add('clicked');
+            
+            // 로그 추가
+            addQuickLog(action);
+        }
+
+        // 상세 기록 추가
+        function addDetailLog() {
+            const content = document.getElementById('detailContent').value;
+            const type = document.getElementById('detailContent').dataset.type || '기록';
+            
+            if (!content) {
+                alert('상세 내용을 입력해주세요.');
+                return;
+            }
+
+            const time = getCurrentTime();
+            const log = {
+                time: time,
+                content: `${type}: ${content}`,
+                timestamp: Date.now()
+            };
+            logs.push(log);
+            
+            document.getElementById('detailContent').value = '';
+            delete document.getElementById('detailContent').dataset.type;
+            
+            renderLogs();
+        }
+
+        // 로그 렌더링
+        function renderLogs() {
+            const logContainer = document.getElementById('timeLog');
+            
+            if (logs.length === 0) {
+                logContainer.innerHTML = '<div style="padding: 30px; text-align: center; color: #999;">아직 기록이 없습니다</div>';
+                return;
+            }
+
+            logContainer.innerHTML = logs.map((log, index) => `
+                <div class="time-log-item">
+                    <div class="time-log-time">${log.time}</div>
+                    <div class="time-log-content">${log.content}</div>
+                    <button class="time-log-delete" onclick="deleteLog(${index})">삭제</button>
+                </div>
+            `).join('');
+        }
+
+        // 로그 삭제
+        function deleteLog(index) {
+            if (confirm('이 기록을 삭제하시겠습니까?')) {
+                logs.splice(index, 1);
+                renderLogs();
+            }
+        }
+
+        // 보고서 생성
+        function generateReport() {
+            // 필수 항목 확인
+            const eduDate = document.getElementById('eduDate').value;
+            if (!eduDate) {
+                alert('교육 일자를 입력해주세요.');
+                return;
+            }
+
+            // 보고서 데이터 채우기
+            document.getElementById('reportDate').textContent = `보고서 생성일: ${new Date().toLocaleDateString('ko-KR')}`;
+            document.getElementById('report_eduDate').textContent = eduDate || '-';
+            document.getElementById('report_gender').textContent = document.getElementById('gender').value || '-';
+            document.getElementById('report_patientInfo').textContent = document.getElementById('patientInfo').value || '-';
+            document.getElementById('report_totalTime').textContent = document.getElementById('timerDisplay').textContent;
+            document.getElementById('report_logCount').textContent = logs.length + '건';
+            document.getElementById('report_teamwork').textContent = document.getElementById('teamwork').value || '-';
+            document.getElementById('report_cprQuality').textContent = document.getElementById('cprQuality').value || '-';
+            document.getElementById('report_notes').textContent = document.getElementById('notes').value || '-';
+
+            // 타임라인 렌더링
+            const timeline = document.getElementById('report_timeline');
+            if (logs.length === 0) {
+                timeline.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">기록된 타임라인이 없습니다</div>';
+            } else {
+                timeline.innerHTML = logs.map(log => `
+                    <div class="report-timeline-item">
+                        <div class="report-timeline-time">${log.time}</div>
+                        <div>${log.content}</div>
+                    </div>
+                `).join('');
+            }
+
+            // 화면 전환
+            document.getElementById('recordingForm').style.display = 'none';
+            document.getElementById('reportView').style.display = 'block';
+        }
+
+        // 인쇄
+        function printReport() {
+            window.print();
+        }
+
+        // PDF 다운로드
+        function downloadReport() {
+            alert('브라우저의 인쇄 기능을 사용하여 PDF로 저장하실 수 있습니다.\n(Ctrl+P → 대상을 PDF로 저장)');
+            window.print();
+        }
+
+        // 기록 화면으로 돌아가기
+        function backToForm() {
+            document.getElementById('recordingForm').style.display = 'block';
+            document.getElementById('reportView').style.display = 'none';
+        }
+
+        // 전체 초기화
+        function resetForm() {
+            if (confirm('모든 입력 내용과 기록이 삭제됩니다. 계속하시겠습니까?')) {
+                // 타이머 초기화
+                resetTimer();
+                
+                // 로그 초기화
+                logs = [];
+                renderLogs();
+                
+                // 폼 초기화
+                document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(input => {
+                    input.value = '';
+                });
+                document.querySelectorAll('input[type="hidden"]').forEach(input => {
+                    input.value = '';
+                });
+                document.querySelectorAll('.btn.active').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // 클릭된 quick-btn 색상 초기화
+                document.querySelectorAll('.quick-btn.clicked').forEach(btn => {
+                    btn.classList.remove('clicked');
+                });
+                
+                // 날짜 재설정
+                document.getElementById('eduDate').valueAsDate = new Date();
+            }
+        }
+    </script>
+</body>
+</html>
